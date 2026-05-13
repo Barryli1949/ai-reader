@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BookLab AI Reader</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Local AI Reading Package Builder</p>
+        <h1>BookLab AI Reader</h1>
+        <p class="lead">上传一本 PDF 或输入 PDF URL，填写 OpenAI-compatible API 配置，生成可双击打开的分层速读包。</p>
+      </div>
+      <div class="hero-card">
+        <strong>输出内容</strong>
+        <span>章节笔记、整书速读稿、交互式思维导图、HTML 阅读层、一键启动脚本。</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>创建阅读包</h2>
+      <form id="job-form">
+        <div class="grid two">
+          <label>
+            <span>上传 PDF</span>
+            <input type="file" name="file" accept="application/pdf">
+          </label>
+          <label>
+            <span>或输入 PDF URL</span>
+            <input type="url" name="pdf_url" placeholder="https://example.com/book.pdf">
+          </label>
+        </div>
+        <label>
+          <span>书名，可留空</span>
+          <input type="text" name="book_title" placeholder="默认使用 PDF 文件名">
+        </label>
+        <label>
+          <span>输出目录，可留空</span>
+          <input type="text" name="output_dir" placeholder="默认输出到项目 outputs/">
+        </label>
+        <div class="grid three">
+          <label>
+            <span>API Base URL</span>
+            <input type="url" name="api_base_url" placeholder="https://api.openai.com/v1 或 https://api.deepseek.com">
+          </label>
+          <label>
+            <span>API Key</span>
+            <input type="password" name="api_key" placeholder="留空时使用 .env 中的 OPENAI_API_KEY">
+          </label>
+          <label>
+            <span>Model</span>
+            <input type="text" name="model" placeholder="gpt-4o-mini">
+          </label>
+        </div>
+        <div class="grid two">
+          <label>
+            <span>Reasoning Effort，可留空</span>
+            <select name="reasoning_effort">
+              <option value="">自动</option>
+              <option value="low">low</option>
+              <option value="medium">medium</option>
+              <option value="high">high</option>
+            </select>
+          </label>
+          <label class="checkline">
+            <input type="checkbox" name="enable_thinking" value="1">
+            <span>启用 thinking 参数，DeepSeek 会自动启用</span>
+          </label>
+        </div>
+        <button type="submit">开始生成</button>
+      </form>
+    </section>
+
+    <section class="panel status-panel" id="status-panel" hidden>
+      <h2>处理进度</h2>
+      <div class="progress"><span id="bar"></span></div>
+      <p id="status-text"></p>
+      <ul id="warnings"></ul>
+      <div id="result" hidden>
+        <a class="button-link" id="reader-link" target="_blank" rel="noreferrer">打开阅读包</a>
+        <p class="muted">也可以进入输出目录，双击 <code>start-reader.command</code> 或 <code>start-reader.bat</code> 离线打开。</p>
+        <p class="muted" id="result-dir"></p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>工作方式</h2>
+      <div class="grid three">
+        <article>
+          <b>1. 确定结构</b>
+          <p>优先读取 PDF 书签；没有书签时自动分页并生成 ranges.csv。</p>
+        </article>
+        <article>
+          <b>2. 调用 AI</b>
+          <p>按章节文本调用你填写的 OpenAI-compatible 模型生成总结。</p>
+        </article>
+        <article>
+          <b>3. 输出阅读包</b>
+          <p>生成 HTML 总入口、Markdown 源稿、交互式导图和双击启动脚本。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
