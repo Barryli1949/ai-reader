@@ -106,7 +106,7 @@ async def run_job(job: Job, pdf_path: Path, settings: AISettings, output_root: P
         for idx, (section, text_path) in enumerate(zip(sections, text_paths), 1):
             set_progress(job, 25 + int(idx / max(1, len(sections)) * 42), f"生成章节笔记：{section.title}")
             source = text_path.read_text(encoding="utf-8")
-            note = await client.chat(SYSTEM_ZH, chapter_prompt(section.title, source))
+            note = await client.chat(SYSTEM_ZH, chapter_prompt(section.title, source, settings.custom_prompt))
             chapter_notes.append(note)
             note_path = book_dir / "03-chapter-notes" / f"{idx:02d}-{slugify(section.title)}.md"
             note_path.write_text(note + "\n", encoding="utf-8")
@@ -116,17 +116,17 @@ async def run_job(job: Job, pdf_path: Path, settings: AISettings, output_root: P
         groups = split_groups(list(enumerate(chapter_notes, 1)), 4)
         for idx, group in enumerate(groups, 1):
             material = "\n\n".join(note for _, note in group)
-            part = await client.chat(SYSTEM_ZH, part_prompt(f"第 {idx} 部分", material))
+            part = await client.chat(SYSTEM_ZH, part_prompt(f"第 {idx} 部分", material, settings.custom_prompt))
             part_notes.append(part)
             (book_dir / "04-part-notes" / f"{idx:02d}-part-{idx}.md").write_text(part + "\n", encoding="utf-8")
 
         set_progress(job, 82, "生成整书速读稿")
         digest_material = "\n\n".join(chapter_notes + part_notes)
-        digest = await client.chat(SYSTEM_ZH, digest_prompt(book_title, digest_material))
+        digest = await client.chat(SYSTEM_ZH, digest_prompt(book_title, digest_material, settings.custom_prompt))
         (book_dir / "05-final" / f"{book_title}-速读.md").write_text(digest + "\n", encoding="utf-8")
 
         set_progress(job, 90, "生成思维导图")
-        mindmap_text = await client.chat(SYSTEM_ZH, mindmap_prompt(book_title, digest_material))
+        mindmap_text = await client.chat(SYSTEM_ZH, mindmap_prompt(book_title, digest_material, settings.custom_prompt))
         try:
             mindmap = parse_json_object(mindmap_text)
         except Exception:

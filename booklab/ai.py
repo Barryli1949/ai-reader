@@ -14,6 +14,7 @@ class AISettings:
     model: str
     reasoning_effort: str = ""
     enable_thinking: bool = False
+    custom_prompt: str = ""
 
 
 class AIClient:
@@ -76,8 +77,19 @@ def parse_json_object(text: str) -> dict[str, Any]:
 SYSTEM_ZH = """你是严谨的中文读书助手。你只根据用户提供的文本总结，不编造书中没有的事实、案例、数据或页码。输出要结构清晰、适合快速读懂一本书。"""
 
 
-def chapter_prompt(title: str, text: str) -> str:
-    return f"""请基于下面这一段书籍内容，写一份中文深度章节笔记。
+def append_custom_prompt(prompt: str, custom_prompt: str = "") -> str:
+    custom = custom_prompt.strip()
+    if not custom:
+        return prompt
+    return f"""{prompt.rstrip()}
+
+用户追加要求：
+{custom}
+"""
+
+
+def chapter_prompt(title: str, text: str, custom_prompt: str = "") -> str:
+    prompt = f"""请基于下面这一段书籍内容，写一份中文深度章节笔记。
 
 章节标题：{title}
 
@@ -94,10 +106,11 @@ def chapter_prompt(title: str, text: str) -> str:
 文本：
 {text[:18000]}
 """
+    return append_custom_prompt(prompt, custom_prompt)
 
 
-def part_prompt(title: str, notes: str) -> str:
-    return f"""请把下面章节笔记合并成一个模块总结。
+def part_prompt(title: str, notes: str, custom_prompt: str = "") -> str:
+    prompt = f"""请把下面章节笔记合并成一个模块总结。
 
 模块：{title}
 
@@ -111,10 +124,11 @@ def part_prompt(title: str, notes: str) -> str:
 章节笔记：
 {notes[:22000]}
 """
+    return append_custom_prompt(prompt, custom_prompt)
 
 
-def digest_prompt(book_title: str, notes: str) -> str:
-    return f"""请写一份《{book_title}》高效率速读稿，目标是让读者快速读懂并能实践。
+def digest_prompt(book_title: str, notes: str, custom_prompt: str = "") -> str:
+    prompt = f"""请写一份《{book_title}》高效率速读稿，目标是让读者快速读懂并能实践。
 
 结构：
 # 高效率读懂《{book_title}》
@@ -133,10 +147,11 @@ def digest_prompt(book_title: str, notes: str) -> str:
 材料：
 {notes[:30000]}
 """
+    return append_custom_prompt(prompt, custom_prompt)
 
 
-def mindmap_prompt(book_title: str, notes: str) -> str:
-    return f"""请为《{book_title}》生成一个详细思维导图 JSON。
+def mindmap_prompt(book_title: str, notes: str, custom_prompt: str = "") -> str:
+    prompt = f"""请为《{book_title}》生成一个详细思维导图 JSON。
 
 只输出 JSON，不要 Markdown。
 格式：
@@ -164,3 +179,4 @@ def mindmap_prompt(book_title: str, notes: str) -> str:
 材料：
 {notes[:26000]}
 """
+    return append_custom_prompt(prompt, custom_prompt)

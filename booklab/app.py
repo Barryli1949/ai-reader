@@ -32,6 +32,7 @@ def create_app() -> FastAPI:
         model: str = Form(default=""),
         reasoning_effort: str = Form(default=""),
         enable_thinking: str = Form(default=""),
+        custom_prompt: str = Form(default=""),
         output_dir: str = Form(default=""),
     ) -> dict[str, object]:
         base_url = api_base_url or os.environ.get("OPENAI_BASE_URL", "")
@@ -57,6 +58,7 @@ def create_app() -> FastAPI:
             model=model_name,
             reasoning_effort=reasoning_effort,
             enable_thinking=enable_thinking.lower() in {"1", "true", "on", "yes"},
+            custom_prompt=custom_prompt,
         )
         output_root = Path(output_dir).expanduser().resolve() if output_dir.strip() else None
         background.add_task(run_job, job, pdf_path, settings, output_root)
